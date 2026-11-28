@@ -1,0 +1,24 @@
+flowchart TD
+    In(["Input: OrderCommissionBaseDTO"]) --> CheckOnboard{"Order Date <= Onboard Date + 60 days?"}
+
+    CheckOnboard -- "Yes (Day 0-60)" --> IntroRate["Base Rate = 12%<br/>(Overrides Plan Tier)"]
+    CheckOnboard -- "No (Post Day 60)" --> CheckPlan{"Restaurant Plan?"}
+
+    CheckPlan -- "STANDARD" --> StdRate["Base Rate = 18%"]
+    CheckPlan -- "PLUS" --> PlusRate["Base Rate = 22%"]
+
+    IntroRate --> CheckRating{"Previous Week Rating < 3.5?"}
+    StdRate --> CheckRating
+    PlusRate --> CheckRating
+
+    CheckRating -- "Yes" --> ApplySurcharge["Effective Rate = Base Rate + 2%"]
+    CheckRating -- "No" --> KeepRate["Effective Rate = Base Rate"]
+
+    ApplySurcharge --> CheckMin{"Net Item Value < 100.00?"}
+    KeepRate --> CheckMin
+
+    CheckMin -- "Yes" --> FlatFee["Platform Fee = Flat ₹10.00<br/>(Percentage Bypassed)"]
+    CheckMin -- "No" --> PctFee["Platform Fee = Round_Half_Even(NIV * Effective Rate)"]
+
+    FlatFee --> CommDone(["Emit Commission Amount"])
+    PctFee --> CommDone

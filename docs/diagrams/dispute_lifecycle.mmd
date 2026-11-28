@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> OPEN: Customer files dispute claim
+    OPEN --> FROZEN: Sunday 23:59:59 cutoff reached
+    FROZEN --> RESOLVED_RESTAURANT: Merchant liability confirmed
+    FROZEN --> RESOLVED_PLATFORM: Platform liability confirmed
+    FROZEN --> RESOLVED_SPLIT: Shared liability confirmed (Spillage)
+    OPEN --> RESOLVED_RESTAURANT: Resolved before Sunday cutoff
+    OPEN --> RESOLVED_PLATFORM: Resolved before Sunday cutoff
+    OPEN --> RESOLVED_SPLIT: Resolved before Sunday cutoff
+    RESOLVED_RESTAURANT --> SETTLED: Deducted from restaurant in next Tuesday payout
+    RESOLVED_PLATFORM --> SETTLED: Platform absorbs cost in next settlement
+    RESOLVED_SPLIT --> SETTLED: 50:50 allocated in next settlement
+    SETTLED --> [*]

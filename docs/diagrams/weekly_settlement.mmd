@@ -1,0 +1,18 @@
+flowchart TD
+    StartSettlement(["Execute Tuesday Settlement Cycle"]) --> FilterOrders["Filter Orders Placed & Delivered between<br/>Monday 00:00:00 and Sunday 23:59:59 IST"]
+    FilterOrders --> CheckDisputes{"Does Order have Open Dispute as of Sun 23:59?"}
+
+    CheckDisputes -- "Yes" --> FreezeOrder["Freeze Order from Current Settlement<br/>(Deferred to Next Cycle)"]
+    CheckDisputes -- "No" --> IncludeOrder["Include in Weekly Earnings Sum"]
+
+    IncludeOrder --> SumEarnings["Compute Gross Weekly Earnings:<br/>Sum(Net Order Payables) + Platform Discounts - Penalties"]
+    SumEarnings --> ApplyDebit["Deduct Prior Debit Carry-Forward:<br/>Balance = Gross Earnings - Prior Debit"]
+
+    ApplyDebit --> EvalAdSpend["Evaluate Weekly Ad Spend<br/>Eligible Ad = Min(Ad Spend, Weekly Ad Budget)"]
+    EvalAdSpend --> CheckNegative{"Is Balance >= Eligible Ad Spend?"}
+
+    CheckNegative -- "Yes" --> NormalPayout["Net Payout = Balance - Eligible Ad Spend<br/>Closing Debit = ₹0.00"]
+    CheckNegative -- "No" --> ProtectZero["Net Payout = ₹0.00 (Cannot be negative)<br/>Closing Debit = Unrecovered Balance + Ad Spend"]
+
+    NormalPayout --> EmitLedger(["Emit Weekly Settlement JSON & Payout Ledger"])
+    ProtectZero --> EmitLedger

@@ -1,0 +1,31 @@
+graph LR
+    subgraph DeonModule["Module 1: Restaurant & Order Core (Deon Biju)"]
+        RestaurantCore["Restaurant Entity & Config"]
+        OrderCore["Order Ingestion & Net Item Value"]
+        PackagingValidator["Packaging Cap Enforcement"]
+    end
+
+    subgraph DonModule["Module 2: Commission, Tax & Outcomes (Don Davis)"]
+        CommissionEngine["Commission & Fee Engine"]
+        TaxEngine["GST 9(5) & TDS Engine"]
+        OutcomeEngine["Cancellation & Refund Split"]
+    end
+
+    subgraph SidharthaModule["Module 3: Weekly Settlement & CLI (G Sidhartha)"]
+        WeeklySettlement["Weekly Cycle Aggregator"]
+        RatingCoordinator["Rating Surcharge & Suspension"]
+        AdReconciler["Ad Spend & Debit Carry-Forward"]
+        CLIOrchestrator["CLI Engine & Reporter"]
+    end
+
+    RestaurantCore --> OrderCore
+    PackagingValidator --> OrderCore
+    OrderCore -->|"OrderCommissionBaseDTO"| CommissionEngine
+    CommissionEngine --> TaxEngine
+    TaxEngine --> OutcomeEngine
+    OutcomeEngine -->|"OrderFinancialRecordDTO"| WeeklySettlement
+    WeeklySettlement --> AdReconciler
+    WeeklySettlement --> RatingCoordinator
+    RatingCoordinator -->|"WeeklyAdjustmentDirectiveDTO"| CommissionEngine
+    RatingCoordinator -->|"Account Status"| RestaurantCore
+    AdReconciler --> CLIOrchestrator

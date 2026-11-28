@@ -1,0 +1,18 @@
+flowchart TD
+    Start(["Incoming Order Event"]) --> CheckPkg{"Is Packaging Fee <= 30.00?"}
+    CheckPkg -- "No (> ₹30)" --> RejectPkg["Reject with ERR_PKG_EXCEEDS_CAP"]
+    CheckPkg -- "Yes" --> CalcGross["Calculate Gross Item Total:<br/>Sum(Item Price * Qty)"]
+
+    CalcGross --> DiscCheck{"Discount Type?"}
+    DiscCheck -- "RESTAURANT" --> ResDisc["Res Discount = Disc Amount<br/>Plt Discount = 0"]
+    DiscCheck -- "PLATFORM" --> PltDisc["Res Discount = 0<br/>Plt Discount = Disc Amount"]
+    DiscCheck -- "CO_FUNDED" --> CoDisc["Res Discount = Round(Disc / 2)<br/>Plt Discount = Disc - Res Discount"]
+    DiscCheck -- "NONE" --> NoDisc["Res Discount = 0<br/>Plt Discount = 0"]
+
+    ResDisc --> CalcNIV["Calculate Net Item Value (NIV):<br/>Gross Item Total - Res Discount"]
+    PltDisc --> CalcNIV
+    CoDisc --> CalcNIV
+    NoDisc --> CalcNIV
+
+    CalcNIV --> CommissionBase["Set Commission Base = Net Item Value<br/>(Packaging Strictly Excluded)"]
+    CommissionBase --> OutputDTO(["Emit OrderCommissionBaseDTO"])

@@ -1,0 +1,13 @@
+flowchart TD
+    Event(["Order Outcome Event"]) --> TypeCheck{"Event Type?"}
+
+    TypeCheck -- "CANCEL_RESTAURANT" --> ResCancel["Restaurant Cancellation post-acceptance:<br/>- Customer Refund: 100%<br/>- Operational Penalty: ₹100 debited to Restaurant<br/>- Restaurant Earnings: ₹0.00"]
+
+    TypeCheck -- "CANCEL_CUSTOMER" --> CheckTime{"Elapsed Time since placement <= 60.0s?"}
+    CheckTime -- "Yes (Grace Period)" --> GraceCancel["Free Cancellation:<br/>- Customer Refund: 100%<br/>- No Penalty<br/>- Restaurant Earnings: ₹0.00"]
+    CheckTime -- "No (> 60s)" --> NonGraceCancel["Paid Cancellation:<br/>- Customer Charged: 100%<br/>- Restaurant Paid: NIV - Commission + Packaging"]
+
+    TypeCheck -- "PARTIAL_REFUND" --> ReasonCheck{"Dispute Reason?"}
+    ReasonCheck -- "MISSING_ITEM" --> Missing["Restaurant Liability: 100%<br/>Platform Liability: 0%"]
+    ReasonCheck -- "SPILLED" --> Spilled["Restaurant Liability: 50%<br/>Platform Liability: 50%"]
+    ReasonCheck -- "LATE_DELIVERY" --> Late["Restaurant Liability: 0%<br/>Platform Liability: 100%"]
