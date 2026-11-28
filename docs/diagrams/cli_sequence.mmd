@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor User as User / Batch CLI
+    participant CLI as CLI Orchestrator (G Sidhartha)
+    participant Core as Restaurant & Order Core (Deon Biju)
+    participant Fin as Commission & Tax Engine (Don Davis)
+    participant Settl as Weekly Settlement (G Sidhartha)
+
+    User->>CLI: Execute Batch Command File
+    CLI->>Core: ONBOARD_RESTAURANT (ID, Plan, PkgCap, AdBudget)
+    Core-->>CLI: Confirmed Onboarding
+    User->>CLI: CREATE_ORDER (Items, Pkg, Discounts)
+    CLI->>Core: Ingest & Validate Order
+    Core->>Core: Check Pkg <= ₹30, Compute Net Item Value (NIV)
+    Core->>Fin: Process Order Financials (OrderCommissionBaseDTO)
+    Fin->>Fin: Evaluate Commission, GST 9(5), 18% GST, 1% TDS
+    Fin-->>CLI: Order Financial Logged
+    User->>CLI: RECORD_RATING / AD_SPEND / DISPUTES
+    CLI->>Settl: Queue Rating / Ad Spend / Dispute Events
+    User->>CLI: EXECUTE_SETTLEMENT (Week 2026-W03)
+    CLI->>Settl: Trigger Tuesday Settlement Processing
+    Settl->>Settl: Filter Mon-Sun Orders, Deduct Ads, Roll Debits
+    Settl-->>CLI: Weekly Settlement Ledger Complete
+    CLI-->>User: Output Formatted Report (JSON / CSV / Console)

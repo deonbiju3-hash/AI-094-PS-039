@@ -1,0 +1,12 @@
+flowchart TD
+    Input(["Input: Order & Commission Data"]) --> CalcGST95["Compute Section 9(5) GST:<br/>5% on Net Item Value<br/>(Deducted from Restaurant Payout)"]
+    Input --> CalcGSTComm["Compute GST on Platform Fee:<br/>18% on Platform Commission<br/>(Invoiced to Restaurant)"]
+
+    Input --> CheckTDS{"Cumulative Yearly GMV + Current GMV > 5,00,000?"}
+    CheckTDS -- "Yes" --> ApplyTDS["Compute Section 194-O TDS:<br/>1% on Current Order GMV<br/>(Withheld from Restaurant Payout)"]
+    CheckTDS -- "No" --> ZeroTDS["TDS = ₹0.00"]
+
+    CalcGST95 --> TaxDone(["Emit Tax Withholdings Record"])
+    CalcGSTComm --> TaxDone
+    ApplyTDS --> TaxDone
+    ZeroTDS --> TaxDone

@@ -1,0 +1,49 @@
+graph TB
+    subgraph Ingestion["Input & Ingestion Layer"]
+        CMD["Command File / Batch CLI Stream"]
+        Parser["Command Parser & Normalizer"]
+    end
+
+    subgraph Subsystem1["Module 1: Restaurant & Order Processing (Deon Biju)"]
+        ResMgr["Restaurant Registry & Validator"]
+        PkgVal["Packaging Fee Validator (Max ₹30)"]
+        OrderVal["Order Item & Price Aggregator"]
+        DiscAttr["Discount Attribution (Res, Plt, Co-funded)"]
+        NIVCalc["Net Item Value (NIV) Calculator"]
+    end
+
+    subgraph Subsystem2["Module 2: Commission, Tax & Outcomes (Don Davis)"]
+        CommEng["Tiered Commission Engine (Intro 12%, Std 18%, PLUS 22%)"]
+        MinFee["Minimum Platform Fee Evaluator (₹10 on < ₹100)"]
+        TaxEng["Statutory Tax Engine (GST 9(5) @ 5%, GST @ 18%, TDS 194-O @ 1%)"]
+        Outcomes["Order Outcome Evaluator (Cancel ₹100, 60s Grace, Partial Refunds)"]
+    end
+
+    subgraph Subsystem3["Module 3: Weekly Settlement & Reporting (G Sidhartha)"]
+        Aggregator["Weekly Period Aggregator (Mon 00:00 - Sun 23:59)"]
+        RatingMgr["Rating Evaluator (+2% Surcharge, <3.0 Suspension)"]
+        AdMgr["Ad Spend Reconciler (Capped at Budget)"]
+        DebitLedger["Debit Carry-Forward Engine (Negative Balance Protection)"]
+        DisputeMgr["Dispute Freezing & Resolution Handler"]
+        ReportGen["Settlement Report Generator (JSON, CSV, Console)"]
+    end
+
+    CMD --> Parser
+    Parser --> ResMgr
+    Parser --> OrderVal
+    ResMgr --> PkgVal
+    OrderVal --> DiscAttr
+    DiscAttr --> NIVCalc
+
+    NIVCalc --> CommEng
+    NIVCalc --> MinFee
+    CommEng --> TaxEng
+    MinFee --> TaxEng
+    TaxEng --> Outcomes
+
+    Outcomes --> Aggregator
+    Aggregator --> RatingMgr
+    Aggregator --> AdMgr
+    Aggregator --> DisputeMgr
+    AdMgr --> DebitLedger
+    DebitLedger --> ReportGen

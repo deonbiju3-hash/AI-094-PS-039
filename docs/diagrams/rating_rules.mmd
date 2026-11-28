@@ -1,0 +1,17 @@
+flowchart TD
+    RatingsCollected(["Ratings Collected during Monday-Sunday Cycle"]) --> ComputeAvg["Compute Weekly Arithmetic Mean:<br/>Sum(Ratings) / Count(Ratings)"]
+
+    ComputeAvg --> CheckThresholds{"Average Rating Value?"}
+
+    CheckThresholds -- "Avg < 3.0" --> SuspendedState["Set Account Status = SUSPENDED<br/>- Freeze new order intake<br/>- Apply +2% commission flag next cycle"]
+
+    CheckThresholds -- "3.0 <= Avg < 3.5" --> SurchargeState["Set Account Status = ACTIVE<br/>- Apply +2% commission surcharge next cycle"]
+
+    CheckThresholds -- "Avg >= 3.5" --> GoodState["Set Account Status = ACTIVE<br/>- Reset commission surcharge to 0%"]
+
+    CheckThresholds -- "No Ratings Recorded" --> RetainState["Retain Previous Week Status & Modifier"]
+
+    SuspendedState --> EmitRatingDirective(["Emit Weekly Adjustment Directive"])
+    SurchargeState --> EmitRatingDirective
+    GoodState --> EmitRatingDirective
+    RetainState --> EmitRatingDirective

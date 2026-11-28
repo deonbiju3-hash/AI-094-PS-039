@@ -1,0 +1,29 @@
+flowchart LR
+    subgraph MoneyIn["Customer Payment (Gross GMV)"]
+        CustomerGMV["Total Order Payment<br/>(Items + Packaging + Taxes)"]
+    end
+
+    subgraph PlatformAlloc["Platform Deductions & Allocations"]
+        PlatformComm["Platform Commission<br/>(12% / 18% / 22% or Flat ₹10)"]
+        GSTOnComm["18% GST on Commission<br/>(Invoiced to Merchant)"]
+        GST95["5% GST on Food Sec 9(5)<br/>(Remitted to Govt)"]
+        TDS194["1% TDS Sec 194-O<br/>(Withheld for IT Dept)"]
+        Penalties["Operational Penalties<br/>(₹100 Merchant Cancel)"]
+        AdSpend["Ad Spend Deduction<br/>(Capped at weekly earnings)"]
+    end
+
+    subgraph MerchantNet["Restaurant Realization"]
+        NetPayout["Tuesday Payout Ledger<br/>(Bank Transfer Amount >= ₹0)"]
+        DebitCarry["Debit Carry-Forward<br/>(If deductions > earnings)"]
+    end
+
+    CustomerGMV --> PlatformComm
+    CustomerGMV --> GST95
+    CustomerGMV --> TDS194
+    CustomerGMV --> NetPayout
+
+    PlatformComm --> GSTOnComm
+    PlatformComm --> Penalties
+    AdSpend --> DebitCarry
+    Penalties --> DebitCarry
+    DebitCarry --> NetPayout

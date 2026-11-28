@@ -1,0 +1,24 @@
+flowchart TD
+    Customer["Customer / Consumer"]
+    Restaurant["Restaurant Merchant"]
+    TaxAuthorities["Indian Tax Authorities<br/>(GST & Income Tax Dept)"]
+    Admin["Platform Operator / Finance Admin"]
+
+    subgraph EngineSystem["Food Delivery Commission & Payout Engine (AI-094-PS-039)"]
+        CLI["Deterministic CLI Engine"]
+        CoreModule["Restaurant & Order Processing Subsystem<br/>(Deon Biju)"]
+        FinancialModule["Commission, Tax & Outcomes Subsystem<br/>(Don Davis)"]
+        SettlementModule["Weekly Settlement & Reporting Subsystem<br/>(G Sidhartha)"]
+    end
+
+    Customer -->|"Places Orders, Cancels, Rates"| CLI
+    Restaurant -->|"Onboards, Sets Budget, Confirms Prep"| CLI
+    Admin -->|"Executes Weekly Tuesday Settlement"| CLI
+
+    CLI --> CoreModule
+    CoreModule --> FinancialModule
+    FinancialModule --> SettlementModule
+
+    SettlementModule -->|"Generates Statement & Net Payout Ledger"| Restaurant
+    SettlementModule -->|"Reports Withheld Section 9(5) GST & 194-O TDS"| TaxAuthorities
+    SettlementModule -->|"Provides Audit Logs & Financial Summaries"| Admin
