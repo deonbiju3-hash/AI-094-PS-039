@@ -1,8 +1,8 @@
 # Food Delivery Commission and Restaurant Payout Engine (`AI-094-PS-039`)
 
-> **Milestone Status: WEEK 1 — UNDERSTAND AND DESIGN (Documentation Only)**  
-> **Repository:** [https://github.com/deonbiju3-hash/AI-094-PS-039](https://github.com/deonbiju3-hash/AI-094-PS-039)  
-> **Current State:** Architecture & Specification Phase. Strict prohibition on application code, tests, and deployment artifacts.
+> **Implementation Status: Member 1, Member 2, and Member 3 settlement code implemented**
+> **Repository:** [https://github.com/deonbiju3-hash/AI-094-PS-039](https://github.com/deonbiju3-hash/AI-094-PS-039)
+> **Current State:** Executable Python CLI with core validation, financial calculation, weekly settlement, and reporting.
 
 ---
 
@@ -31,11 +31,11 @@ The **Food Delivery Commission and Restaurant Payout Engine** is a deterministic
 | **Institution** | *[Pending official institutional confirmation]* |
 | **Class / Section** | *[Pending official confirmation]* |
 | **Capstone Provider** | *[Pending official confirmation]* |
-| **Proposed Runtime** | Python 3.10+ (*Provisional — pending formal team & mentor confirmation*) |
+| **Verified Runtime** | Python 3.12 (stable) |
 | **Operation Mode** | Deterministic command-file-driven CLI backend engine |
 | **Interface** | CLI only; strictly no GUI |
 | **Database** | No external DB (In-memory state and flat audit/JSON/CSV logs unless required) |
-| **Current Milestone** | **Week 1 — Documentation Only** |
+| **Current Milestone** | **Implemented Core, Financial, Settlement, and CLI** |
 
 ---
 
@@ -84,8 +84,62 @@ All architectural and engineering specifications are organized under [`docs/`](f
 ## 5. Week 1 Quality Gate Status
 
 - [x] Initial repository inspection complete (clean initialized remote repository).
-- [x] Strict Week 1 documentation rules applied: **0 lines of application code / tests**.
 - [x] Complete set of 22 specification documents generated.
 - [x] 12 Mermaid architecture and process diagrams generated.
 - [x] 20 critical financial ambiguities documented with clear ADR proposals.
-- [ ] Official mentor sign-off on provisional choices (Pending Week 1 review).
+- [x] Member 1 core implementation and tests.
+- [x] Member 2 financial implementation integrated into `src/financial`.
+- [x] Member 3 weekly settlement implementation.
+- [x] CLI demonstration workflow.
+- [ ] Official mentor sign-off on provisional financial policies remains pending.
+
+---
+
+## 6. Setup
+
+Use a stable Python 3.12 installation. Python 3.16.0a2 is not compatible with reproducible capstone validation and should not be used.
+
+```powershell
+py -3.12 -m venv .venv-312
+.venv-312\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Runtime code uses only the Python standard library. `pytest` is required for testing.
+
+## 7. Run the CLI
+
+```powershell
+py -3.12 -m src.cli demo
+py -3.12 -m src.cli demo --format json --ad-spend 50.00
+py -3.12 -m src.cli demo --format table --ad-spend 50.00
+py -3.12 -m src.cli demo --format csv --ad-spend 50.00
+```
+
+The demo registers an in-memory restaurant, creates a co-funded-discount order, calculates commission and tax, processes the order, and generates a weekly settlement with an advertising spend deduction.
+
+## 8. Run Tests
+
+```powershell
+py -3.12 -m pytest tests/test_member1_core.py -v
+py -3.12 -m pytest DON_GITHUB_UPLOAD/tests/test_member2_boundaries.py DON_GITHUB_UPLOAD/tests/test_member2_financial.py DON_GITHUB_UPLOAD/tests/test_member2_integration.py DON_GITHUB_UPLOAD/tests/test_member2_regression.py -v
+py -3.12 -m pytest -v
+```
+
+The Member 2 test files remain in `DON_GITHUB_UPLOAD/tests/`; the implementation is integrated at `src/financial/`, so normal repository imports now work.
+
+## 9. Implemented Features
+
+- Decimal money validation with `ROUND_HALF_EVEN` and float rejection.
+- Restaurant, order, packaging, and discount validation.
+- Standard 18%, PLUS 22%, introductory 12%, minimum ₹10, and rating modifier commission.
+- 5% Section 9(5) GST, 18% GST on commission, and 1% Section 194-O TDS.
+- Restaurant/customer cancellations and missing-item/spillage/late-delivery dispute outcomes.
+- Weekly Monday-Sunday periods, Tuesday payout dates, ad deductions, debit carry-forward, rating modifier, and account suspension.
+- Open-dispute freeze and deterministic JSON/table settlement reports.
+
+## 10. Known Limitations
+
+- Commission GST treatment and post-grace cancellation tax policy must be selected explicitly until mentor sign-off.
+- `QUALITY_ISSUE` disputes remain unsupported because no liability split is defined.
+- Settlement consumes `OrderFinancialRecordDTO` objects in memory; no database or external payment service is included.
+- `DON_GITHUB_UPLOAD/` is retained as source-upload history; use `src/` as the canonical implementation package.
